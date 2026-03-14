@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lurk Dashboard</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #000000;
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            animation: fadeIn 0.8s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 20px rgba(255, 255, 255, 0.8), 0 0 40px rgba(255, 255, 255, 0.4); }
+            50% { text-shadow: 0 0 30px rgba(255, 255, 255, 1), 0 0 60px rgba(255, 255, 255, 0.6); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        header {
+            text-align: center;
+            padding: 60px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 60px;
+        }
+
+        h1 {
+            font-size: 4.5em;
+            font-weight: 700;
+            color: #ffffff;
+            animation: glow 3s ease-in-out infinite;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.3em;
+            font-weight: 300;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 60px;
+        }
+
+        .stat-card {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 35px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            animation: slideIn 0.6s ease-out;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .stat-card:hover::before {
+            left: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 20px 60px rgba(255, 255, 255, 0.15);
+        }
+
+        .stat-title {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 3.5em;
+            color: #ffffff;
+            font-weight: 700;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .section {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+            animation: slideIn 0.8s ease-out;
+        }
+
+        .section-title {
+            font-size: 2em;
+            color: #ffffff;
+            margin-bottom: 30px;
+            font-weight: 600;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+            letter-spacing: 1px;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th {
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.8);
+            padding: 18px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+            text-transform: uppercase;
+            font-size: 0.85em;
+            letter-spacing: 1px;
+        }
+
+        .table td {
+            padding: 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s;
+        }
+
+        .table tr {
+            transition: all 0.3s;
+        }
+
+        .table tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: scale(1.01);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            border: 1px solid;
+        }
+
+        .badge-blue {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+        }
+
+        .badge-green {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+        }
+
+        .badge-purple {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+        }
+
+        footer {
+            text-align: center;
+            padding: 60px 0;
+            color: rgba(255, 255, 255, 0.4);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 80px;
+            font-size: 1.1em;
+            letter-spacing: 2px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: rgba(255, 255, 255, 0.5);
+            font-style: italic;
+        }
+
+        .refresh-btn {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 14px 32px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .refresh-btn:hover {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.15));
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .refresh-btn:active {
+            transform: translateY(0);
+        }
+
+        a {
+            color: #ffffff;
+            text-decoration: none;
+            transition: all 0.3s;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        a:hover {
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+        }
+
+        .rank-number {
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>LURK</h1>
+            <p class="subtitle">Admin Dashboard</p>
+        </header>
+
+        <button class="refresh-btn" onclick="loadData()">Refresh Data</button>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-title">Total Members</div>
+                <div class="stat-value" id="totalMembers">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">Total Raids</div>
+                <div class="stat-value" id="totalRaids">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">Synced Users</div>
+                <div class="stat-value" id="syncedUsers">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">Commands Used</div>
+                <div class="stat-value" id="commandsUsed">-</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2 class="section-title">Recent Command Usage</h2>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Command</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="commandHistory">
+                    <tr>
+                        <td colspan="4" class="loading">Loading data...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2 class="section-title">Top Raiders</h2>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Discord User</th>
+                        <th>Roblox Username</th>
+                        <th>Total Raids</th>
+                    </tr>
+                </thead>
+                <tbody id="topRaiders">
+                    <tr>
+                        <td colspan="4" class="loading">Loading data...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2 class="section-title">Group Statistics</h2>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Tag</th>
+                        <th>Group ID</th>
+                        <th>Member Count</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="groupMembers">
+                    <tr>
+                        <td><span class="badge badge-blue">[lurk]</span></td>
+                        <td>786426368</td>
+                        <td id="lurkCount">-</td>
+                        <td><a href="https://www.roblox.com/groups/786426368" target="_blank">View Group</a></td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-green">[JAPAN] [⛩️]</span></td>
+                        <td>512661125</td>
+                        <td id="japanCount">-</td>
+                        <td><a href="https://www.roblox.com/groups/512661125" target="_blank">View Group</a></td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-purple">[ARCTIC] [⛷️]</span></td>
+                        <td>1113161434</td>
+                        <td id="arcticCount">-</td>
+                        <td><a href="https://www.roblox.com/groups/1113161434" target="_blank">View Group</a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <footer>
+            <p>made by tux</p>
+        </footer>
+    </div>
+
+    <script>
+        function loadData() {
+            // Simulate loading with animation
+            animateNumbers();
+            
+            // Load stats
+            document.getElementById('totalMembers').textContent = '1,234';
+            document.getElementById('totalRaids').textContent = '5,678';
+            document.getElementById('syncedUsers').textContent = '456';
+            document.getElementById('commandsUsed').textContent = '12,345';
+
+            // Load command history
+            const commandHistory = document.getElementById('commandHistory');
+            commandHistory.innerHTML = `
+                <tr style="animation: slideIn 0.3s ease-out;">
+                    <td>user#1234</td>
+                    <td><span class="badge badge-blue">,selfupdate</span></td>
+                    <td>2 minutes ago</td>
+                    <td><span class="badge badge-green">Success</span></td>
+                </tr>
+                <tr style="animation: slideIn 0.4s ease-out;">
+                    <td>user#5678</td>
+                    <td><span class="badge badge-blue">,stats</span></td>
+                    <td>5 minutes ago</td>
+                    <td><span class="badge badge-green">Success</span></td>
+                </tr>
+                <tr style="animation: slideIn 0.5s ease-out;">
+                    <td>user#9012</td>
+                    <td><span class="badge badge-blue">,raidlb</span></td>
+                    <td>8 minutes ago</td>
+                    <td><span class="badge badge-green">Success</span></td>
+                </tr>
+                <tr style="animation: slideIn 0.6s ease-out;">
+                    <td>user#3456</td>
+                    <td><span class="badge badge-blue">,checkprofile</span></td>
+                    <td>12 minutes ago</td>
+                    <td><span class="badge badge-green">Success</span></td>
+                </tr>
+                <tr style="animation: slideIn 0.7s ease-out;">
+                    <td>user#7890</td>
+                    <td><span class="badge badge-blue">,sync</span></td>
+                    <td>15 minutes ago</td>
+                    <td><span class="badge badge-green">Success</span></td>
+                </tr>
+            `;
+
+            // Load top raiders
+            const topRaiders = document.getElementById('topRaiders');
+            topRaiders.innerHTML = `
+                <tr style="animation: slideIn 0.3s ease-out;">
+                    <td><span class="rank-number">1</span></td>
+                    <td>user#1234</td>
+                    <td>RobloxUser1</td>
+                    <td>250</td>
+                </tr>
+                <tr style="animation: slideIn 0.4s ease-out;">
+                    <td><span class="rank-number">2</span></td>
+                    <td>user#5678</td>
+                    <td>RobloxUser2</td>
+                    <td>198</td>
+                </tr>
+                <tr style="animation: slideIn 0.5s ease-out;">
+                    <td><span class="rank-number">3</span></td>
+                    <td>user#9012</td>
+                    <td>RobloxUser3</td>
+                    <td>175</td>
+                </tr>
+                <tr style="animation: slideIn 0.6s ease-out;">
+                    <td><span class="rank-number">4</span></td>
+                    <td>user#3456</td>
+                    <td>RobloxUser4</td>
+                    <td>142</td>
+                </tr>
+                <tr style="animation: slideIn 0.7s ease-out;">
+                    <td><span class="rank-number">5</span></td>
+                    <td>user#7890</td>
+                    <td>RobloxUser5</td>
+                    <td>128</td>
+                </tr>
+            `;
+
+            // Load group counts
+            document.getElementById('lurkCount').textContent = '342';
+            document.getElementById('japanCount').textContent = '156';
+            document.getElementById('arcticCount').textContent = '89';
+        }
+
+        function animateNumbers() {
+            const statValues = document.querySelectorAll('.stat-value');
+            statValues.forEach(el => {
+                el.style.animation = 'none';
+                setTimeout(() => {
+                    el.style.animation = 'pulse 2s ease-in-out infinite';
+                }, 10);
+            });
+        }
+
+        // Load data on page load
+        window.onload = () => {
+            setTimeout(loadData, 300);
+        };
+    </script>
+</body>
+</html>
